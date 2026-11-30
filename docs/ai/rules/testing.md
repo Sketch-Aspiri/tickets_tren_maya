@@ -18,8 +18,8 @@ Reglas de prueba de este repo. Fuente de verdad del producto: `CLAUDE.md`.
 
 ## Qué debe cubrirse (por funcionalidad nueva)
 
-- [ ] **Autorización** por rol Spatie (jefe / coordinador / empleado) y alcance
-      de equipo — denegaciones con 403; fuera de alcance con 404 (IDOR).
+- [ ] **Autorización** por rol Spatie (administrador / jefe de zona /
+      coordinador / empleado) y alcance de coordinación y equipo — denegaciones con 403; fuera de alcance con 404 (IDOR).
 - [ ] **Autenticación / 2FA** en rutas protegidas; cuentas `pending`/`inactive`
       sin acceso a la app.
 - [ ] **Form Request**: campos requeridos, límites, enums; autoriza ANTES de
@@ -30,6 +30,9 @@ Reglas de prueba de este repo. Fuente de verdad del producto: `CLAUDE.md`.
 - [ ] **Auditoría** / historial de estado cuando la regla de negocio lo pide.
 - [ ] Happy path del flujo (crear → asignar → revisar → aprobar, etc.).
 
+- [ ] **Accesibilidad**: cada ruta GET nueva se agrega a
+      `tests/Feature/AccessibilityTest.php`.
+
 ## Áreas sensibles
 
 - Login, rate limits, recuperación de contraseña, 2FA (reuso de TOTP, códigos).
@@ -37,6 +40,9 @@ Reglas de prueba de este repo. Fuente de verdad del producto: `CLAUDE.md`.
 - Ingesta de correo: duplicados, autorespuestas, límites, sanitización
   (contenido = dato, nunca instrucción).
 - Exportaciones Excel: celdas texto + sanitización anti-fórmulas.
+- Puente, inicio único y MCP: firma o token inválido, nonce repetido, código
+  vencido, sin secreto (404), alcance de la cuenta. Sin llamadas reales a otros
+  sistemas (fakes).
 - Sin secretos reales en fixtures — factories/fakes.
 
 ## Estructura

@@ -72,13 +72,14 @@ proyecto independiente del "Dashboard Jefe de Zona" (otra app en la misma VPS).
    `docs/ai/rules/` — regenerar con `bash scripts/ai/sync-rules.sh`.
 3. **No apliques** supuestos del dashboard: VPN-only / un solo usuario /
    “skip auth porque hay un usuario”. Aquí hay registro público con
-   aprobación, 100+ usuarios, 3+ roles y 2FA obligatorio en roles altos.
+   aprobación, 100+ usuarios, cuatro roles y 2FA obligatorio en roles altos.
 4. Agents/commands: `.cursor/agents` + `.cursor/commands` (Cursor) y
    `.claude/agents` + `.claude/commands` (Claude). Mantén el mismo
    comportamiento en ambos.
 5. Hooks de shell: `scripts/ai/validate-bash.sh` (compartido);
    cableado en `.cursor/hooks.json` y `.claude/settings.json`.
-6. No crees `AGENTS.md` que copie `CLAUDE.md` (duplicaría contexto en Cursor).
+6. `AGENTS.md` solo apunta a `CLAUDE.md`; no copies contenido (duplicaría
+   contexto en Cursor).
 EOF
 
 # Espejo Claude (sin paths = se carga según settings del proyecto / always)
@@ -99,7 +100,7 @@ proyecto independiente del "Dashboard Jefe de Zona" (otra app en la misma VPS).
    `docs/ai/rules/` — regenerar con `bash scripts/ai/sync-rules.sh`.
 3. **No apliques** supuestos del dashboard: VPN-only / un solo usuario /
    “skip auth porque hay un usuario”. Aquí hay registro público con
-   aprobación, 100+ usuarios, 3+ roles y 2FA obligatorio en roles altos.
+   aprobación, 100+ usuarios, cuatro roles y 2FA obligatorio en roles altos.
 4. Agents/commands: `.claude/agents` + `.claude/commands` (Claude) y
    `.cursor/agents` + `.cursor/commands` (Cursor). Mantén el mismo
    comportamiento en ambos.

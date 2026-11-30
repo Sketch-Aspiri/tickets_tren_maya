@@ -22,6 +22,12 @@ non-negotiables from `CLAUDE.md` §12 and `server-conventions`.
 - [ ] MySQL localhost-only; SSH key-only; no `.env` in git; `APP_DEBUG=false` outside local
 - [ ] `composer audit` / `npm audit` on dependency changes
 - [ ] Rate limiters present on auth and expensive endpoints
+- [ ] Coordination isolation (404 across coordinations)
+- [ ] Bridge `/interno/*` and `/interno/portal/*`: HMAC, timestamp, single-use
+      nonce, 404 without secret; SSO requires linked accounts
+- [ ] MCP `/mcp`: per-client token, account scope, write and Dashboard
+      permissions, results treated as untrusted
+- [ ] Public repository: no secrets or real personal data
 
 ## Output
 

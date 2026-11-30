@@ -1,6 +1,6 @@
 # CLAUDE.md — Sistema de Tickets y Control de Actividades (Tren Maya)
 
-> Léelo completo antes de escribir código. Si una decisión no está aquí, elige la opción más simple que siga las convenciones de este archivo y anótala en la sección **Registro de decisiones** (al final).
+> Léelo completo antes de escribir código. Si una decisión no está aquí, elige la opción más simple que siga las convenciones de este archivo y anótala en la sección **Registro de decisiones** (al final). Las secciones 1–18 resumen el producto; **si una contradice una decisión posterior del registro, gana la decisión**.
 
 ---
 
@@ -15,7 +15,9 @@ Hay **dos conceptos distintos**:
 | **Ticket** | Solicitud entrante que hay que atender | Cualquier usuario, o **por correo electrónico** | "Falla en la impresora de la oficina 2" |
 | **Actividad** | Tarea planificada, asignada, con subtareas y posible recurrencia | Jefe de zona y coordinadores | "Reporte semanal de avance" (cada lunes) |
 
-Es un **proyecto independiente** del dashboard del jefe de zona (repo, base de datos y usuarios propios), pero comparte **la misma VPS e infraestructura**.
+Es un **proyecto independiente** del dashboard del jefe de zona (repo, base de datos y usuarios propios), pero comparte **la misma VPS e infraestructura**. Está **en producción** (`tickets.zonaorientetm.tech`) y forma parte del **Sistema de Gestión Territorial Zona Oriente** junto con el Dashboard (repo `dashboard_tren_maya`) y el Portal (repo `Portal-DGTZO`): inicio de sesión único, puente firmado, avisos, foto de perfil y MCP. Contrato en [`docs/ECOSISTEMA.md`](docs/ECOSISTEMA.md), idéntico en los tres repos.
+
+> **El repositorio es público.** Nunca versiones datos personales reales (nombres, correos, teléfonos), IPs, llaves ni archivos de la Zona, tampoco en pruebas, semillas o documentación nueva.
 
 Usuarios: pocos al inicio, diseñado para escalar a **100+**. Debe funcionar bien en celular (responsive).
 
@@ -35,6 +37,9 @@ Este archivo (`CLAUDE.md`) es la **fuente de verdad del producto** para Cursor y
 6. Antes de instalar un paquete nuevo fuera del stack definido, justifícalo en el registro de decisiones.
 7. Commits pequeños y en español, formato: `feat: ...`, `fix: ...`, `refactor: ...`, `test: ...`, `docs: ...`.
 8. Reglas por archivo: edita `docs/ai/rules/` y regenera con `bash scripts/ai/sync-rules.sh` (escribe `.cursor/rules/*.mdc` y `.claude/rules/*.md`). Agents/commands canónicos en `.cursor/`; el sync los espeja a `.claude/`.
+9. **Accesibilidad (meta WCAG 2.2 AA):** un solo `<h1>` por pantalla; avisos con `data-aviso`; ventanas con `role="dialog"`, `aria-modal`, nombre y Escape; controles con etiqueta; sin desbordes a 320 px. Toda ruta GET nueva se agrega a `tests/Feature/AccessibilityTest.php` (decisiones 101–103).
+10. **Archivos compartidos con Portal y Dashboard** (idénticos en los tres): `public/js/accesibilidad-inicial.js`, `resources/js/{accesibilidad,accesibilidad-base,pantalla-carga}.js`, `resources/css/accesibilidad.css` y `resources/views/components/{accesibilidad-base,saltar-contenido,panel-accesibilidad}.blade.php`. Se comprueban desde el repo del portal con `node tools/comparar_compartidos.mjs <dashboard> <tickets>`. Una ruta de descarga nueva debe caber en `data-descargas` de `components/pantalla-carga.blade.php`.
+11. **Tutoriales del portal:** todo cambio visible en este sistema actualiza en el mismo trabajo su guía y sus capturas en la sección `/tutoriales` del portal (repo del portal, `docs/tutoriales.md`); un módulo nuevo lleva guía nueva.
 
 ---
 
@@ -42,9 +47,9 @@ Este archivo (`CLAUDE.md`) es la **fuente de verdad del producto** para Cursor y
 
 | Capa | Tecnología |
 |---|---|
-| Backend | Laravel, **última versión estable compatible con PHP 8.3+** (el dashboard usa Laravel 11; para un proyecto nuevo usa la versión vigente con soporte de seguridad y documéntala en el registro de decisiones) |
-| Frontend | **Blade + Tailwind CSS + Alpine.js** (scaffolding con Laravel Breeze, stack Blade) |
-| Gráficas | Chart.js o ApexCharts (usa la misma que use el dashboard) |
+| Backend | **Laravel 13**, PHP 8.3+ (el Dashboard sigue en Laravel 11) |
+| Frontend | **Blade + Tailwind CSS + Alpine.js (build `@alpinejs/csp`)**, compilado con Vite |
+| Gráficas | Chart.js |
 | Base de datos | MySQL 8 |
 | Servidor | Nginx vía **CloudPanel**, Ubuntu 24.04 LTS, SSL con Let's Encrypt |
 | Roles y permisos | `spatie/laravel-permission` |
@@ -53,8 +58,10 @@ Este archivo (`CLAUDE.md`) es la **fuente de verdad del producto** para Cursor y
 | Colas | Driver `database` + worker con Supervisor |
 | Correo saliente | SMTP configurable por `.env` |
 | Correo entrante | IMAP (`webklex/laravel-imap`) leído por comando programado |
-| Exportación (sprint 5) | `maatwebsite/excel` (solo Excel básico) |
-| Pruebas | Pest o PHPUnit (lo que traiga Breeze), más factories y seeders |
+| Exportación | `maatwebsite/excel` ^4 (solo Excel básico) |
+| Push | `laravel-notification-channels/webpush` (PWA) |
+| IA | `laravel/mcp` (`POST /mcp`, decisiones 94, 95 y 97) |
+| Pruebas | PHPUnit (SQLite en memoria), más factories y seeders |
 
 No uses React/Vue/Livewire. Mantén Blade + Alpine.
 
@@ -75,9 +82,11 @@ app/
     RecurrenceService.php
     EmailIngestionService.php
     DashboardMetricsService.php
+    Ecosystem/ Mcp/ Cloud/ SheetInbox/
   Notifications/
   Jobs/
-  Console/Commands/   # ingest-emails, notify-due, generate-recurring
+  Console/Commands/   # ingesta de correo y hojas, recurrencia, MCP, ecosistema, cuentas
+  Mcp/                # servidor, herramientas y prompts MCP (routes/ai.php)
 resources/views/
   components/         # Componentes Blade reutilizables (badge de estado, tarjeta, tabla, modal)
   layouts/
@@ -109,7 +118,7 @@ Regla: **controladores delgados**; la lógica de negocio vive en `Services/`. La
 
 Cuatro roles (Spatie Permission): **administrador** (global) y la jerarquía **jefe de zona → coordinador → empleado**. El administrador ve y gestiona todas las estaciones y coordinaciones (y es el único que otorga los roles de administrador y jefe de zona y sus coordinaciones). El **jefe de zona** ve solo los equipos de las coordinaciones que supervisa (`coordination_user`), lo que él creó y lo que se le asignó; gestiona usuarios, equipos y categorías únicamente de esas coordinaciones. Donde esta matriz dice «jefe de zona … todos», léase «todos los de sus coordinaciones» (el administrador sí es global). Definición única del alcance: `User::scopedTeamIdsQuery()`.
 
-- Existen **equipos** (`teams`). Cada equipo tiene un coordinador. Cada empleado pertenece a un equipo.
+- Existen **equipos** (`teams`). Cada equipo tiene un coordinador principal y puede tener adicionales (decisión 96). Cada empleado pertenece a un equipo (ver el registro para pertenencias múltiples y subequipos).
 - El jefe de zona ve todo. El coordinador ve lo de su equipo. El empleado ve lo suyo.
 
 | Acción | Jefe de zona | Coordinador | Empleado |
@@ -220,7 +229,7 @@ Ajusta nombres si es necesario, pero conserva las relaciones.
 
 ## 10. Notificaciones
 
-Laravel Notifications con canales `database` (dentro del sistema, campana con contador) y `mail`. Todo por cola.
+Laravel Notifications con canales `database` (dentro del sistema, campana con contador) y `mail`, más Web Push (decisiones 78 y 79). El push sale por la PWA de Tickets o por la del portal según `ECOSISTEMA_PUSH_DESTINO` (decisión 99). Todo por cola.
 
 Eventos:
 - Cuenta nueva pendiente de aprobación (→ jefe).
@@ -228,8 +237,8 @@ Eventos:
 - Ticket/actividad asignado o reasignado (→ asignados).
 - Cambio de estado, ticket puesto En revisión (→ aprobadores), aprobado o rechazado (→ asignados).
 - Nuevo comentario (→ participantes).
-- **Vence pronto** (24 h antes) y **vencido** (comando `notify:due`, sin duplicar alertas).
-- Ticket **estancado** (sin movimiento por X días, configurable) → coordinador/jefe.
+- **Vence pronto** (24 h antes) y **vencido**, sin duplicar alertas. **Sin implementar a 2026-11-30** (no hay comando `notify:due`).
+- Ticket **estancado** (sin movimiento por X días, configurable) → coordinador/jefe. **Sin implementar a 2026-11-30.**
 - Ticket creado por correo (→ coordinador del equipo).
 
 ---
@@ -249,7 +258,7 @@ Eventos:
 ## 12. Seguridad (no negociable)
 
 - **HTTPS** siempre; cabeceras de seguridad (HSTS, X-Frame-Options, X-Content-Type-Options, CSP razonable).
-- **2FA obligatorio para jefe de zona y coordinadores**; opcional para empleados.
+- **2FA obligatorio para administrador, jefe de zona y coordinadores**; opcional para empleados (`UserRole::requiresTwoFactor`).
 - Contraseñas con política mínima (longitud, no comunes); hash por defecto de Laravel.
 - Autorización por **Policies** en todos los modelos y rutas; cero acceso a datos ajenos por cambiar un ID en la URL (probar IDOR en pruebas).
 - Validación con Form Requests; escapar salida en Blade (`{{ }}`); sanitizar HTML de correos.
@@ -290,15 +299,22 @@ Eventos:
 composer install && npm install && npm run build
 cp .env.example .env && php artisan key:generate
 php artisan migrate --seed
-php artisan test
+php artisan test                     # suite completa: php -d memory_limit=1G artisan test
 ./vendor/bin/pint
 php artisan schedule:work            # local
 php artisan queue:work               # local
-php artisan tickets:ingest-emails    # ingesta manual
-php artisan notify:due               # alertas de vencimiento
-php artisan activities:generate-recurring
 composer audit && npm audit
 ```
+
+| Área | Comandos `php artisan` |
+|---|---|
+| Cuentas | `users:create-admin`, `users:create-jefe`, `users:reset-2fa` |
+| Correo y hojas | `emails:ingest`, `sheets:ingest`, `mailboxes:seed-from-env`, `exports:sync-cloud` |
+| Actividades | `activities:generate-recurring` |
+| MCP | `mcp:cliente-crear`, `mcp:cliente-dashboard`, `mcp:cliente-revocar`, `mcp:correo-metricas` |
+| Ecosistema | `ecosystem:teams`, `ecosystem:sync-station-teams`, `ecosystem:place-station-teams` |
+
+Tareas programadas: `routes/console.php`.
 
 ---
 
@@ -424,6 +440,8 @@ Usa el valor por defecto y **avísame** cuando llegues al punto donde importa. A
 ---
 
 ## 19. Registro de decisiones
+
+> Numeración: los números 84 y 85 están repetidos (Excel/hojas y, después, N+1 y pantallas de carga). No se renumeran porque el código y otros documentos los citan; la siguiente decisión toma el número que sigue al mayor.
 
 > Claude Code: agrega aquí cada decisión técnica relevante (fecha, decisión, motivo).
 

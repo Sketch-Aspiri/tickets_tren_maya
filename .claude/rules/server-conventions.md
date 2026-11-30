@@ -47,23 +47,30 @@ fail2ban (decisión abierta #1 / registro #3). Las reglas VPN del dashboard
 
 ## Deploy (sitio de CloudPanel de este app)
 
+Producción sale de `main`. Como usuario del sitio (nunca root), tras un respaldo
+de la base:
+
 ```bash
-git pull
+php artisan down
+git fetch origin main && git merge --ff-only origin/main
 composer install --no-dev --optimize-autoloader
-npm ci && npm run build
+# El VPS no tiene Node: compila en la PC (npm run build) y sube public/build
 php artisan migrate --force
 php artisan db:seed --class=RolesAndPermissionsSeeder --force   # cuando haya permisos nuevos
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 php artisan queue:restart
+php artisan up
 ```
 
-Confirmar host/entorno antes de `migrate --force`. Tras permisos nuevos el
-seeder de roles es obligatorio (si no, 403 a todos).
+Confirmar host/entorno antes de `migrate --force`. Si algo falla a medias, no
+reabrir el sitio sin revisar. Nunca editar código en el servidor: todo entra por
+`main`. Tras permisos nuevos el seeder de roles es obligatorio (si no, 403 a
+todos). No imprimir valores secretos del `.env`.
 
 ## Scheduler / queues / backups
 
-- Una sola entrada cron → `schedule:run` (ingesta, recurrencia, notify:due,
-  cloud sync condicional).
+- Una sola entrada cron → `schedule:run` (correo, hojas, recurrencia,
+  cloud sync condicional, limpieza de trabajos fallidos).
 - Workers bajo Supervisor; respaldo opcional `queue:work --stop-when-empty`.
 - Backups diarios cifrados de la BD y de `storage/app/private`; probar
   restauración.

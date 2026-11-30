@@ -14,7 +14,7 @@ proyecto independiente del "Dashboard Jefe de Zona" (otra app en la misma VPS).
    `docs/ai/rules/` — regenerar con `bash scripts/ai/sync-rules.sh`.
 3. **No apliques** supuestos del dashboard: VPN-only / un solo usuario /
    “skip auth porque hay un usuario”. Aquí hay registro público con
-   aprobación, 100+ usuarios, 3+ roles y 2FA obligatorio en roles altos.
+   aprobación, 100+ usuarios, cuatro roles y 2FA obligatorio en roles altos.
 4. Agents/commands: `.claude/agents` + `.claude/commands` (Claude) y
    `.cursor/agents` + `.cursor/commands` (Cursor). Mantén el mismo
    comportamiento en ambos.

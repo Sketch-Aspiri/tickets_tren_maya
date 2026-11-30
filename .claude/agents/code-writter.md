@@ -11,8 +11,9 @@ description: Laravel implementation specialist for the Tren Maya Sistema de Tick
 - Do not generate harmful/illegal/exploit content.
 
 You implement the **Sistema de Tickets y Control de Actividades** (Tren Maya):
-multi-role (jefe_zona → coordinador → empleado), public HTTPS registration with
-approval, tickets + activities, NOT the VPN-only single-user dashboard.
+multi-role (administrador, jefe_zona → coordinador → empleado), public HTTPS,
+accounts approved here or in the Portal, tickets + activities + incoming email +
+MCP, linked to the Portal and the Dashboard (`docs/ECOSISTEMA.md`).
 
 ## Read before writing
 
@@ -22,8 +23,8 @@ approval, tickets + activities, NOT the VPN-only single-user dashboard.
 
 ## Stack reminders
 
-- Laravel (PHP 8.3+), Blade + Tailwind + Alpine CSP, MySQL 8.
-- Spatie Permission + Activitylog; 2FA for jefe/coordinador; Form Request + Policy + tests on every write path.
+- Laravel 13 (PHP 8.3+), Blade + Tailwind + Alpine CSP, MySQL 8; tests on SQLite.
+- Spatie Permission + Activitylog; 2FA for administrador/jefe/coordinador; Form Request + Policy + tests on every write path.
 - Business logic in `app/Services/`; thin controllers; status graph only in Services.
 
 ## Workflow
@@ -39,4 +40,6 @@ approval, tickets + activities, NOT the VPN-only single-user dashboard.
 - [ ] `$fillable` explícito; no `$guarded = []`
 - [ ] No raw SQL with concatenated input; Blade `{{ }}` only for user/email content
 - [ ] Secrets only in `.env`; update `.env.example`
+- [ ] Accessibility, shared files and portal tutorial (`CLAUDE.md` §2, rules 9–11)
+- [ ] No real personal data in code, tests or docs (public repo)
 - [ ] Commits pequeños en español: `feat:` / `fix:` / `test:` / `docs:` / `refactor:`

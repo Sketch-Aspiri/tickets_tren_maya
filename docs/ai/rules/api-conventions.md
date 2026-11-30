@@ -4,6 +4,11 @@ Este sistema es **Blade + Alpine**, no un API product. “API” aquí son
 endpoints JSON/HTML parciales internos (chat polling, resúmenes de
 notificaciones, datos de gráficas). Fuente de verdad: `CLAUDE.md`.
 
+Excepciones con su propia autenticación (no usan sesión ni CSRF):
+`routes/internal.php` e `routes/internal_portal.php` (puente firmado con HMAC,
+ver `docs/ECOSISTEMA.md`) y `routes/ai.php` (MCP con token Bearer por cliente,
+decisiones 94, 95 y 97).
+
 ## Principios
 
 - Auth por **sesión** (Breeze) + middleware de cuenta activa y 2FA. No

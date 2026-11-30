@@ -63,7 +63,9 @@ Estilo de código de este repo (Laravel + Blade + Tailwind + Alpine). Aplica a
   `data-*` de texto plano — nada de expresiones arbitrarias en `x-*`.
 - CSP: `script-src 'self'` (sin `unsafe-eval`, sin scripts en línea).
 - Componentes reutilizables en `resources/views/components`.
-- Mobile-first (probar ~360 px). Zona de negocio: `America/Cancun`
+- Accesibilidad, archivos compartidos con Portal y Dashboard y tutoriales:
+  reglas 9–11 de la sección 2 de `CLAUDE.md`.
+- Mobile-first (probar 320–360 px). Zona de negocio: `America/Cancun`
   (guardar UTC, mostrar local con `<x-local-datetime>`).
 
 ## Forbidden

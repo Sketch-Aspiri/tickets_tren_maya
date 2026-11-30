@@ -17,8 +17,8 @@ divergir el producto.
 | `.cursor/hooks.json` | Cableado Cursor → `beforeShellExecution`. |
 | `.claude/settings.json` | Cableado Claude → `PreToolUse` Bash. |
 
-No uses un `AGENTS.md` que copie `CLAUDE.md`: Cursor cargaría el mismo texto
-dos veces.
+`AGENTS.md` es solo un puntero a `CLAUDE.md` para las herramientas que lo
+buscan. No copies contenido ahí: Cursor cargaría el mismo texto dos veces.
 
 ## Editar reglas
 
