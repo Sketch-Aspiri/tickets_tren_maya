@@ -54,6 +54,14 @@ class EcosystemActivityTest extends DatabaseTestCase
         ]);
     }
 
+    public function test_a_maintenance_report_creates_the_activity_for_the_configured_team(): void
+    {
+        config(['ecosistema.actividades.eventos.mantenimiento_reporte.equipo' => $this->teamA->id]);
+
+        $this->send($this->payload(['evento' => 'mantenimiento_reporte', 'ref' => 'dashboard:mantenimiento_reporte:1',
+            'url' => 'https://dashboard.ejemplo.test/mantenimiento/fallas/1']))->assertSuccessful()->assertJson(['creada' => true]);
+    }
+
     /**
      * @return array<string, string>
      */

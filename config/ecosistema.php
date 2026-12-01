@@ -53,6 +53,7 @@ return [
             'insumos_devuelta' => ['alcance' => 'estacion', 'prioridad' => 'high', 'dias' => 3, 'equipo' => env('ECOSISTEMA_ACT_EQUIPO_INSUMOS_DEVUELTA')],
             'factura_cancelada' => ['alcance' => 'zona', 'prioridad' => 'urgent', 'dias' => 2, 'equipo' => env('ECOSISTEMA_ACT_EQUIPO_FACTURA_CANCELADA')],
             'asistencia_pendiente' => ['alcance' => 'estacion', 'prioridad' => 'medium', 'dias' => 1, 'equipo' => env('ECOSISTEMA_ACT_EQUIPO_ASISTENCIA')],
+            'mantenimiento_reporte' => ['alcance' => 'estacion', 'prioridad' => 'high', 'dias' => 3, 'equipo' => env('ECOSISTEMA_ACT_EQUIPO_MANTENIMIENTO')],
         ],
         // Codigo de estacion del Dashboard => equipo de Tickets (id o nombre exacto), para los eventos de alcance
         // `estacion`. JSON en el .env, p. ej. {"23":5,"24":"Estacion Tulum"}.
