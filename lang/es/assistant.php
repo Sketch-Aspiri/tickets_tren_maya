@@ -15,6 +15,16 @@ return [
     'greeting' => '¡Hola! Soy Temayin. Elige una pregunta y te explico cómo funciona el sistema.',
     'choose' => 'Preguntas frecuentes',
     'back' => 'Ver otras preguntas',
+    'chat' => [
+        'label' => 'Escribe tu pregunta a Temayin',
+        'placeholder' => 'Escribe tu pregunta…',
+        'send' => 'Enviar',
+        'typing' => 'Temayin está escribiendo…',
+        'source' => 'Fuente:',
+        'configure' => 'Configurar mi IA',
+        'faqs' => 'Ver preguntas frecuentes',
+        'privacy' => 'Usa tu propia clave de IA. No escribas datos personales ni contraseñas.',
+    ],
     'faqs' => [
         'ticket_vs_activity' => [
             'audience' => 'all',

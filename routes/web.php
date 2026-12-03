@@ -20,6 +20,7 @@ use App\Http\Controllers\Chat\ChatUnreadController;
 use App\Http\Controllers\Chat\ChatUserSearchController;
 use App\Http\Controllers\Dashboard\TrackingPanelController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TemayinChatController;
 use App\Http\Controllers\IncomingEmailAttachmentController;
 use App\Http\Controllers\IncomingEmailController;
 use App\Http\Controllers\IncomingEmailConversionController;
@@ -62,6 +63,9 @@ Route::get('/sesion/viva', fn (Request $request) => response()->noContent(
 
 Route::middleware(['auth', 'account.active', 'two-factor'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    // Pregunta del widget de Temayin a Temayin IA (servidor a servidor, con la clave de IA de la propia persona).
+    Route::post('temayin/chat', TemayinChatController::class)->middleware('throttle:temayin-chat')->name('temayin.chat');
 
     // `no-store`: tras activar/regenerar el 2FA esta pagina muestra los codigos de recuperacion una vez.
     Route::get('profile', [ProfileController::class, 'edit'])->middleware('no-store')->name('profile.edit');

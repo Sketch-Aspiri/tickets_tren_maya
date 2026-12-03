@@ -9,10 +9,12 @@
         ->filter(fn ($faq) => isset($audiences[$faq['audience']]))
         ->map(fn ($faq) => ['q' => $faq['q'], 'a' => $faq['a']]);
     $offset = request()->routeIs('chat.*') ? 'bottom-24 sm:bottom-4' : 'bottom-4';
+    // El campo de texto solo aparece si el puente con Temayin IA está configurado (si no, solo preguntas frecuentes).
+    $chat = $user && app(\App\Services\Ecosystem\TemayinClient::class)->active();
 @endphp
 
 @if ($user && $faqs->isNotEmpty())
-    <div x-data="temayin" data-faqs="{{ $faqs->toJson() }}" class="fixed right-4 z-50 {{ $offset }}">
+    <div x-data="temayin" data-faqs="{{ $faqs->toJson() }}" @if ($chat) data-chat-url="{{ route('temayin.chat') }}" data-configurar-url="{{ config('ecosistema.temayin.url') }}/mi-ia" @endif class="fixed right-4 z-50 {{ $offset }}">
         <section x-ref="panel" x-show="open" x-cloak tabindex="-1" id="temayin-panel" role="dialog" aria-label="{{ __('assistant.name') }}"
                  x-on:keydown.escape.window="close"
                  class="mb-3 flex max-h-[70vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-xl border border-brand-green/10 bg-white shadow-xl focus:outline-none">
@@ -27,7 +29,7 @@
                 </button>
             </header>
 
-            <div class="space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
+            <div x-ref="lista" class="space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
                 <p class="rounded-lg bg-brand-mist px-3 py-2 text-gray-800">{{ __('assistant.greeting') }}</p>
 
                 <div x-show="hasNoActive">
@@ -41,6 +43,26 @@
                     </ul>
                 </div>
 
+                <template x-for="m in mensajes">
+                    <div class="space-y-1">
+                        <p x-bind:class="m.clase" x-text="m.texto"></p>
+                        <template x-for="f in m.fuentes">
+                            <p class="px-1 text-xs text-gray-600">
+                                {{ __('assistant.chat.source') }}
+                                <a x-show="f.url" x-bind:href="f.url" target="_blank" rel="noopener" class="font-semibold text-brand-teal hover:underline" x-text="f.titulo"></a>
+                                <span x-show="!f.url" x-text="f.titulo"></span>
+                            </p>
+                        </template>
+                        <a x-show="m.configurar" x-bind:href="m.configurar" target="_blank" rel="noopener" class="inline-flex min-h-[44px] items-center gap-1 font-semibold text-brand-teal hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal">
+                            {{ __('assistant.chat.configure') }} <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </template>
+                <p x-show="cargando" x-cloak class="max-w-[95%] rounded-lg bg-brand-mist px-3 py-2 text-gray-700" role="status">{{ __('assistant.chat.typing') }}</p>
+                <button x-show="hasMensajes" x-cloak type="button" x-on:click="nuevaConversacion" class="flex items-center gap-1 rounded-md text-sm font-semibold text-brand-teal hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal">
+                    {{ __('assistant.chat.faqs') }}
+                </button>
+
                 <div x-show="hasActive" x-cloak class="space-y-3">
                     <p class="ml-auto max-w-[90%] rounded-lg bg-brand-green px-3 py-2 text-white" x-text="activeQuestion"></p>
                     <p class="max-w-[95%] whitespace-pre-line rounded-lg bg-brand-mist px-3 py-2 text-gray-800" x-text="activeAnswer"></p>
@@ -50,6 +72,18 @@
                     </button>
                 </div>
             </div>
+
+            @if ($chat)
+                <form x-on:submit.prevent="enviar" class="border-t border-brand-green/10 p-3">
+                    <label for="temayin-pregunta" class="sr-only">{{ __('assistant.chat.label') }}</label>
+                    <div class="flex items-end gap-2">
+                        <textarea id="temayin-pregunta" x-model="pregunta" rows="2" maxlength="1500" placeholder="{{ __('assistant.chat.placeholder') }}"
+                                  class="min-h-[44px] w-full flex-1 rounded-lg border-gray-500 text-sm shadow-sm focus:border-brand-teal focus:ring-2 focus:ring-brand-teal"></textarea>
+                        <button type="submit" x-bind:disabled="cargando" class="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-green px-4 text-sm font-semibold text-white hover:bg-brand-green-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal focus-visible:ring-offset-2 disabled:opacity-50">{{ __('assistant.chat.send') }}</button>
+                    </div>
+                    <p class="mt-1 text-xs text-gray-600">{{ __('assistant.chat.privacy') }}</p>
+                </form>
+            @endif
         </section>
 
         {{-- Burbuja flotante: recuerda abrir un ticket a Soporte del sistema. Se cierra y no vuelve en la sesión. --}}

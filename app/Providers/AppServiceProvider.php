@@ -113,6 +113,9 @@ class AppServiceProvider extends ServiceProvider
 
     private function configureRateLimiters(): void
     {
+        // Temayin IA: cada pregunta llama a un proveedor externo (con la clave de la persona).
+        RateLimiter::for('temayin-chat', fn (Request $request): Limit => Limit::perMinute((int) config('ecosistema.temayin.limite_por_minuto', 6))->by((string) ($request->user()?->id ?: $request->ip())));
+
         RateLimiter::for('login', function (Request $request): array {
             $email = mb_strtolower((string) $request->input('email'));
 

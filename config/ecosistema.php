@@ -42,6 +42,18 @@ return [
         'reintento_minutos' => 5,
     ],
 
+    // Temayin IA (chatbot con los manuales; cada persona usa su propia clave de IA). El widget de Temayin le pregunta por el
+    // servidor (nunca desde el navegador), firmado con TEMAYIN_PUENTE_SECRETO_TICKETS (el MISMO valor en el .env de Temayin;
+    // 32+ caracteres). Sin secreto el widget solo muestra las preguntas frecuentes.
+    'temayin' => [
+        'url' => rtrim((string) env('ECOSISTEMA_TEMAYIN_URL', 'https://temayin.zonaorientetm.tech'), '/'),
+        'puente_url' => rtrim((string) (env('ECOSISTEMA_PUENTE_TEMAYIN_URL') ?: env('ECOSISTEMA_TEMAYIN_URL', 'https://temayin.zonaorientetm.tech')), '/'),
+        'secreto' => env('TEMAYIN_PUENTE_SECRETO_TICKETS'),
+        // Debe superar el tiempo que Temayin espera a la IA del proveedor (60 s).
+        'timeout' => 70,
+        'limite_por_minuto' => 6,
+    ],
+
     // Actividades que el Dashboard pide por el puente cuando ocurre algo alla (decision 92). La actividad la crea
     // el usuario de sistema «Dashboard (automatico)» y se asigna al COORDINADOR del equipo destino. El equipo lo
     // decide Tickets, nunca el Dashboard: sin equipo configurado para un evento NO se crea nada.

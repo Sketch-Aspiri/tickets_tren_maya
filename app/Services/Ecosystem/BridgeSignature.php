@@ -125,6 +125,26 @@ final class BridgeSignature
         ];
     }
 
+    /** Encabezados para preguntarle a Temayin IA: mismo formato, secreto propio (TEMAYIN_PUENTE_SECRETO_TICKETS). */
+    public function temayinHeaders(string $method, string $path, string $body = ''): array
+    {
+        $system = (string) config('ecosistema.sistema');
+        $date = (string) now()->getTimestamp();
+        $nonce = Str::random(40);
+
+        return [
+            self::SYSTEM => $system,
+            self::DATE => $date,
+            self::NONCE => $nonce,
+            self::SIGNATURE => $this->compute((string) config('ecosistema.temayin.secreto'), $method, $path, [], $system, $date, $nonce, $body),
+        ];
+    }
+
+    public function temayinConfigured(): bool
+    {
+        return strlen((string) config('ecosistema.temayin.secreto')) >= 32;
+    }
+
     public function portalConfigured(): bool
     {
         return strlen((string) config('ecosistema.puente.portal.secreto')) >= 32;
