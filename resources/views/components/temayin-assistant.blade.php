@@ -43,21 +43,8 @@
                     </ul>
                 </div>
 
-                <template x-for="m in mensajes">
-                    <div class="space-y-1">
-                        <p x-bind:class="m.clase" x-text="m.texto"></p>
-                        <template x-for="f in m.fuentes">
-                            <p class="px-1 text-xs text-gray-600">
-                                {{ __('assistant.chat.source') }}
-                                <a x-show="f.url" x-bind:href="f.url" target="_blank" rel="noopener" class="font-semibold text-brand-teal hover:underline" x-text="f.titulo"></a>
-                                <span x-show="!f.url" x-text="f.titulo"></span>
-                            </p>
-                        </template>
-                        <a x-show="m.configurar" x-bind:href="m.configurar" target="_blank" rel="noopener" class="inline-flex min-h-[44px] items-center gap-1 font-semibold text-brand-teal hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal">
-                            {{ __('assistant.chat.configure') }} <span aria-hidden="true">→</span>
-                        </a>
-                    </div>
-                </template>
+                {{-- Los mensajes los pinta temayin.js con textContent (nunca HTML): el build CSP solo admite nombres simples. --}}
+                <div x-ref="mensajes" class="space-y-3"></div>
                 <p x-show="cargando" x-cloak class="max-w-[95%] rounded-lg bg-brand-mist px-3 py-2 text-gray-700" role="status">{{ __('assistant.chat.typing') }}</p>
                 <button x-show="hasMensajes" x-cloak type="button" x-on:click="nuevaConversacion" class="flex items-center gap-1 rounded-md text-sm font-semibold text-brand-teal hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal">
                     {{ __('assistant.chat.faqs') }}

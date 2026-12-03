@@ -20,8 +20,6 @@ return [
         'placeholder' => 'Escribe tu pregunta…',
         'send' => 'Enviar',
         'typing' => 'Temayin está escribiendo…',
-        'source' => 'Fuente:',
-        'configure' => 'Configurar mi IA',
         'faqs' => 'Ver preguntas frecuentes',
         'privacy' => 'Usa tu propia clave de IA. No escribas datos personales ni contraseñas.',
     ],
