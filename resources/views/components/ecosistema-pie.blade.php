@@ -6,6 +6,8 @@
             <a href="{{ config('ecosistema.urls.dashboard') }}/dashboard" class="font-medium text-brand-teal hover:underline">{{ __('common.ecosystem.dashboard') }}</a>
             <span aria-hidden="true">·</span>
             <a href="{{ config('ecosistema.urls.tickets') }}/dashboard" class="font-medium text-brand-teal hover:underline">{{ __('common.ecosystem.tickets') }}</a>
+            <span aria-hidden="true">·</span>
+            <a href="{{ rtrim((string) config('ecosistema.oficios_enlace', 'https://oficios.zonaorientetm.tech'), '/') }}/oficios" class="font-medium text-brand-teal hover:underline">{{ __('common.ecosystem.oficios') }}</a>
         </p>
     </div>
 </footer>

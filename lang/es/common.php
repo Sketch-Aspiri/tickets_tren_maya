@@ -30,6 +30,7 @@ return [
         'footer' => 'Sistema de Gestión Territorial Zona Oriente Tren Maya',
         'dashboard' => 'Dashboard',
         'tickets' => 'Tickets',
+        'oficios' => 'Oficios',
     ],
     'theme' => [
         'label' => 'Tema',

@@ -23,6 +23,9 @@ return [
         'portal' => env('ECOSISTEMA_PORTAL_URL') ? rtrim((string) env('ECOSISTEMA_PORTAL_URL'), '/') : null,
     ]),
 
+    // Enlace de Oficios para el selector de sistemas (no participa en el inicio único).
+    'oficios_enlace' => rtrim((string) env('ECOSISTEMA_OFICIOS_URL', 'https://oficios.zonaorientetm.tech'), '/'),
+
     // Destino del logo: el portal central. Independiente del inicio unico (ECOSISTEMA_PORTAL_URL).
     'portal_inicio' => rtrim((string) env('ECOSISTEMA_PORTAL_INICIO_URL', 'https://zonaorientetm.tech'), '/'),
     // Lo que abre el logo: el panel «Mis sistemas» del portal (/inicio), no su portada publica.

@@ -16,7 +16,7 @@
     </div>
 
     <div class="border-b border-brand-green/10 px-3 py-2">
-        <x-ecosistema-selector class="flex w-full [&>a]:flex-1 [&>a]:justify-center" />
+        <x-ecosistema-selector variante="bloque" />
     </div>
 
     <nav class="flex-1 space-y-0.5 overflow-y-auto px-3 py-3" aria-label="{{ __('common.nav.main') }}">
