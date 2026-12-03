@@ -206,6 +206,8 @@ class EcosystemNoticeTest extends DatabaseTestCase
             'dashboard horarios' => ['https://dashboard.ejemplo.test/horarios/solicitudes', 'https://dashboard.ejemplo.test/horarios/solicitudes'],
             'dashboard vacaciones' => ['https://dashboard.ejemplo.test/vacaciones', 'https://dashboard.ejemplo.test/vacaciones'],
             'dashboard cumpleanos' => ['https://dashboard.ejemplo.test/cumpleanos', 'https://dashboard.ejemplo.test/cumpleanos'],
+            'oficios relativo' => ['/oficios/12', '/oficios/12'],
+            'oficios del ecosistema' => ['https://dashboard.ejemplo.test/oficios/12', 'https://dashboard.ejemplo.test/oficios/12'],
             'origen en mayusculas' => ['https://DASHBOARD.ejemplo.test/insumos', 'https://dashboard.ejemplo.test/insumos'],
             'otro dominio' => ['https://malo.test/insumos', null],
             'subdominio parecido' => ['https://dashboard.ejemplo.test.malo.test/x', null],

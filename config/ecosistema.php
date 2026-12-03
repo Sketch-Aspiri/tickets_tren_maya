@@ -16,6 +16,8 @@ return [
     'urls' => array_filter([
         'dashboard' => rtrim((string) env('ECOSISTEMA_DASHBOARD_URL', 'https://dashboard.zonaorientetm.tech'), '/'),
         'tickets' => rtrim((string) env('ECOSISTEMA_TICKETS_URL', 'https://tickets.zonaorientetm.tech'), '/'),
+        // Oficios y correspondencia: apagado hasta definir ECOSISTEMA_OFICIOS_URL.
+        'oficios' => env('ECOSISTEMA_OFICIOS_URL') ? rtrim((string) env('ECOSISTEMA_OFICIOS_URL'), '/') : null,
         // Portal (zonaorientetm.tech): si se define, es el origen del inicio y cierre de sesión únicos (en lugar del
         // otro sistema). Apagado por omisión: se activa cuando las cuentas ya están emparejadas con el portal.
         'portal' => env('ECOSISTEMA_PORTAL_URL') ? rtrim((string) env('ECOSISTEMA_PORTAL_URL'), '/') : null,
